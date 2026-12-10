@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Stock Scanner · Simplified Education</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a1324; --panel:#0f1d35; --panel2:#132544; --line:#1f3457; --text:#e6edf7; --muted:#8a9bb8;
+  --gold:#d4ad3a; --green:#22c55e; --green-bg:rgba(34,197,94,.14); --red:#f05252; --red-bg:rgba(240,82,82,.14);
+  --amber:#f5b83d; --amber-bg:rgba(245,184,61,.15); --blue:#5aa9ff; --blue-bg:rgba(90,169,255,.14);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:13px;display:flex;flex-direction:column}
+button,input,select{font:inherit;color:inherit}
+header{padding:12px 16px 10px;background:linear-gradient(180deg,#0f1f3b,#0a1324);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;margin-right:auto}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--gold);color:#0a1324;display:grid;place-items:center;font-weight:800;font-size:14px}
+.brand h1{font-size:16px;margin:0;font-weight:800;letter-spacing:.2px}
+.brand small{display:block;color:var(--muted);font-size:11px;font-weight:500}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-size:12px;font-weight:600;white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted)}
+.open .dot{background:var(--green);box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:pulse 1.6s infinite}
+.closed .dot{background:var(--red)}
+@keyframes pulse{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}
+.ctrl{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,.btn{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.btn.gold{background:var(--gold);color:#0a1324;border-color:var(--gold);font-weight:700}
+.bar{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+.bar input{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+#search{width:170px}
+#addInput{flex:1;min-width:200px;max-width:380px}
+.chips{display:flex;gap:6px;padding:8px 16px;overflow-x:auto;border-bottom:1px solid var(--line);background:var(--bg);scrollbar-width:thin}
+.chip{flex:none;padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:600;font-size:12px;color:var(--muted)}
+.chip b{color:var(--text);margin-left:4px}
+.chip.on{background:var(--gold);color:#0a1324;border-color:var(--gold)}
+.chip.on b{color:#0a1324}
+.wrap{flex:1;overflow:auto;position:relative}
+table{border-collapse:separate;border-spacing:0;width:max-content;min-width:100%}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+thead th{position:sticky;top:0;z-index:3;background:#122443;color:var(--muted);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.3px;cursor:pointer;user-select:none}
+thead tr.grp th{height:24px;top:0;z-index:4;background:#0d1b33;color:var(--gold);font-size:10px;text-align:center;cursor:default;border-bottom:1px solid var(--line);padding:5px}
+thead tr.cols th{top:24px}
+thead th.sorted{color:var(--gold)}
+thead th .ar{opacity:.8;margin-left:3px}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left;background:var(--panel);z-index:2;border-right:1px solid var(--line)}
+thead th:first-child{z-index:5;background:#122443}
+thead tr.grp th:first-child{background:#0d1b33}
+tbody tr{background:var(--bg)}
+tbody tr:nth-child(even){background:#0c172b}
+tbody tr:hover td{background:#14284a}
+.nm{display:flex;flex-direction:column;max-width:170px}
+.nm b{font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.nm span{font-size:11px;color:var(--muted)}
+.ltp{font-weight:700;font-size:14px;transition:background .6s}
+.flash-up{background:var(--green-bg)!important}
+.flash-dn{background:var(--red-bg)!important}
+.up{color:var(--green)} .dn{color:var(--red)} .mut{color:var(--muted)}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.t-green{background:var(--green-bg);color:var(--green)} .t-red{background:var(--red-bg);color:var(--red)}
+.t-amber{background:var(--amber-bg);color:var(--amber)} .t-blue{background:var(--blue-bg);color:var(--blue)} .t-grey{background:var(--panel2);color:var(--muted)}
+.hl-green{background:var(--green-bg)} .hl-red{background:var(--red-bg)} .hl-amber{background:var(--amber-bg)}
+.range{width:70px;height:6px;border-radius:3px;background:var(--panel2);position:relative;display:inline-block;vertical-align:middle;margin-right:6px}
+.range i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:var(--gold)}
+.buy{width:80px;background:transparent;border:1px dashed var(--line);border-radius:6px;padding:3px 6px;text-align:right}
+.buy:focus{outline:none;border-color:var(--gold);background:var(--panel)}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:15px;padding:0 4px}
+.del:hover{color:var(--red)}
+footer{padding:6px 16px;color:var(--muted);font-size:11px;border-top:1px solid var(--line);display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between}
+#toast{position:fixed;bottom:40px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:9px 16px;border-radius:10px;opacity:0;transition:.3s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+@media (max-width:640px){
+  header{padding:10px 12px}
+  .brand h1{font-size:14px}
+  #search{width:110px}
+  td,th{padding:7px 8px}
+  .nm{max-width:110px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">
+      <div class="logo">SE</div>
+      <div><h1>Live Stock Scanner</h1><small>NSE · BSE · auto-refresh</small></div>
+    </div>
+    <span id="mkt" class="pill"><span class="dot"></span><span id="mktTxt">—</span></span>
+    <span class="pill" id="upd">Loading…</span>
+    <div class="ctrl">
+      <select id="rate" title="Refresh every">
+        <option value="5">5 sec</option><option value="10" selected>10 sec</option>
+        <option value="15">15 sec</option><option value="30">30 sec</option><option value="60">1 min</option>
+      </select>
+      <button class="btn" id="refresh" title="Refresh now">⟳</button>
+    </div>
+  </div>
+  <div class="bar">
+    <input id="search" placeholder="Search…">
+    <input id="addInput" placeholder="Add stocks: TATAPOWER, IRFC, 500325.BO">
+    <button class="btn gold" id="addBtn">+ Add</button>
+    <button class="btn" id="csvBtn">Export CSV</button>
+    <button class="btn" id="resetBtn">Reset list</button>
+  </div>
+</header>
+<div class="chips" id="chips"></div>
+<div class="wrap" id="wrap">
+  <table>
+    <thead>
+      <tr class="grp">
+        <th>STOCK</th><th colspan="5">PRICE &amp; VOLUME</th><th colspan="4">52-WEEK</th>
+        <th colspan="3">FUNDAMENTALS</th><th colspan="5">TECHNICALS</th><th colspan="3">MY PLAN</th>
+      </tr>
+      <tr class="cols" id="headRow"></tr>
+    </thead>
+    <tbody id="body"></tbody>
+  </table>
+  <div class="empty" id="empty" hidden>No stocks match.</div>
+</div>
+<footer>
+  <span id="src">Data: Yahoo Finance</span>
+  <span>Signals are mechanical screens, not investment advice.</span>
+</footer>
+<div id="toast"></div>
+
+<script>
+const DEFAULTS = [["RELIANCE","Reliance Industries"],["TCS","TCS"],["HDFCBANK","HDFC Bank"],["INFY","Infosys"],["ICICIBANK","ICICI Bank"],
+["HINDUNILVR","Hindustan Unilever"],["ITC","ITC"],["SBIN","State Bank of India"],["BHARTIARTL","Bharti Airtel"],["KOTAKBANK","Kotak Mahindra Bank"],
+["LT","Larsen & Toubro"],["AXISBANK","Axis Bank"],["ASIANPAINT","Asian Paints"],["MARUTI","Maruti Suzuki"],["SUNPHARMA","Sun Pharma"],
+["TITAN","Titan"],["BAJFINANCE","Bajaj Finance"],["ULTRACEMCO","UltraTech Cement"],["NESTLEIND","Nestle India"],["WIPRO","Wipro"],
+["HCLTECH","HCL Tech"],["TECHM","Tech Mahindra"],["POWERGRID","Power Grid"],["NTPC","NTPC"],["ONGC","ONGC"],
+["TATASTEEL","Tata Steel"],["JSWSTEEL","JSW Steel"],["ADANIENT","Adani Enterprises"],["ADANIPORTS","Adani Ports"],["COALINDIA","Coal India"],
+["BAJAJFINSV","Bajaj Finserv"],["BAJAJ-AUTO","Bajaj Auto"],["M&M","Mahindra & Mahindra"],["HEROMOTOCO","Hero MotoCorp"],["EICHERMOT","Eicher Motors"],
+["DRREDDY","Dr Reddy's Labs"],["CIPLA","Cipla"],["DIVISLAB","Divi's Labs"],["APOLLOHOSP","Apollo Hospitals"],["BRITANNIA","Britannia"],
+["TATACONSUM","Tata Consumer"],["GRASIM","Grasim"],["INDUSINDBK","IndusInd Bank"],["HDFCLIFE","HDFC Life"],["SBILIFE","SBI Life"],
+["BPCL","BPCL"],["SHRIRAMFIN","Shriram Finance"],["TRENT","Trent"],["BEL","Bharat Electronics"],["HINDALCO","Hindalco"]]
+  .map(([s,n]) => ({ sym: s + ".NS", name: n, buy: null }));
+
+const LS_LIST = "se_scanner_list_v1", LS_HIST = "se_scanner_hist_v1";
+const $ = id => document.getElementById(id);
+const store = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+};
+
+let list = store.get(LS_LIST, null) || DEFAULTS.map(x => ({ ...x }));
+let hist = store.get(LS_HIST, { day: "", data: {} });
+let quotes = {}, lastPrice = {}, rows = [];
+let sortKey = null, sortDir = -1, filter = "all", query = "", timer = null, busy = false;
+
+const COLS = [
+  { k: "name", l: "Stock" },
+  { k: "price", l: "LTP ₹" }, { k: "changePct", l: "Chg %" }, { k: "dayRange", l: "Day Low – High", nosort: 1 },
+  { k: "volume", l: "Volume" }, { k: "volSpike", l: "Vol Spike" },
+  { k: "high52", l: "52W High" }, { k: "low52", l: "52W Low" }, { k: "fromHigh", l: "↓ from High" }, { k: "pos52", l: "52W Position" },
+  { k: "mcapCr", l: "Mkt Cap ₹Cr" }, { k: "pe", l: "P/E" }, { k: "eps", l: "EPS ₹" },
+  { k: "dma50", l: "50 DMA" }, { k: "dma200", l: "200 DMA" }, { k: "vs50", l: "vs 50D" }, { k: "rsi", l: "RSI 14" }, { k: "signalRank", l: "Signal" },
+  { k: "buy", l: "My Buy ₹" }, { k: "gap", l: "Gap to Buy" }, { k: "x", l: "", nosort: 1 }
+];
+
+// ---------- helpers ----------
+const istNow = () => new Date(Date.now() + 330 * 60000); // read with getUTC* = IST clock
+const istDay = d => d.toISOString().slice(0, 10);
+function marketOpen() {
+  const n = istNow(), d = n.getUTCDay(), m = n.getUTCHours() * 60 + n.getUTCMinutes();
+  return d >= 1 && d <= 5 && m >= 555 && m <= 930;
+}
+const nf = (v, dp = 2) => v == null || !isFinite(v) ? "—" : v.toLocaleString("en-IN", { minimumFractionDigits: dp, maximumFractionDigits: dp });
+const pct = (v, dp = 1, sign = true) => v == null || !isFinite(v) ? "—" : (sign && v > 0 ? "+" : "") + (v * 100).toFixed(dp) + "%";
+const big = v => v == null || !isFinite(v) ? "—" : v >= 1e7 ? (v / 1e7).toFixed(2) + " Cr" : v >= 1e5 ? (v / 1e5).toFixed(2) + " L" : v.toLocaleString("en-IN");
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : null;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2200); }
+const saveList = () => store.set(LS_LIST, list);
+
+function normSym(s) {
+  s = s.trim().toUpperCase().replace(/^NSE:/, "").replace(/^(BSE|BOM):/, "BSE:");
+  if (!s) return null;
+  if (s.startsWith("BSE:")) return s.slice(4) + ".BO";
+  if (s.includes(".") || s.startsWith("^")) return s;
+  if (/^\d{6}$/.test(s)) return s + ".BO";
+  return s + ".NS";
+}
+
+function rsi14(closes) {
+  if (closes.length < 16) return null;
+  let g = 0, l = 0;
+  for (let i = 1; i <= 14; i++) { const d = closes[i] - closes[i - 1]; d > 0 ? g += d : l -= d; }
+  g /= 14; l /= 14;
+  for (let i = 15; i < closes.length; i++) {
+    const d = closes[i] - closes[i - 1];
+    g = (g * 13 + Math.max(d, 0)) / 14; l = (l * 13 + Math.max(-d, 0)) / 14;
+  }
+  return l === 0 ? 100 : 100 - 100 / (1 + g / l);
+}
+
+// ---------- compute one row ----------
+function compute(item) {
+  const q = quotes[item.sym] || {}, h = hist.data[item.sym];
+  const price = q.price ?? null;
+  let closes = [], vols = [];
+  if (h) {
+    const today = istDay(istNow());
+    let n = h.c.length;
+    // drop today's (incomplete) daily bar, the live price replaces it
+    if (n && istDay(new Date(h.t[n - 1] * 1000 + 330 * 60000)) === today) n--;
+    closes = h.c.slice(0, n); vols = h.v.slice(0, n);
+  }
+  const series = price != null ? closes.concat(price) : closes;
+  const dma50 = series.length >= 50 ? avg(series.slice(-50)) : q.dma50 ?? null;
+  const dma200 = series.length >= 200 ? avg(series.slice(-200)) : q.dma200 ?? null;
+  const rsi = rsi14(series);
+  const high52 = q.high52 ?? (series.length ? Math.max(...series) : null);
+  const low52 = q.low52 ?? (series.length ? Math.min(...series) : null);
+  const avgVol = vols.length >= 10 ? avg(vols.slice(-20)) : q.avgVolume ?? null;
+  const volSpike = q.volume && avgVol ? q.volume / avgVol : null;
+  const fromHigh = price && high52 ? (high52 - price) / high52 : null;
+  const fromLow = price && low52 ? (price - low52) / low52 : null;
+  const pos52 = price && high52 > low52 ? (price - low52) / (high52 - low52) : null;
+  const vs50 = price && dma50 ? price / dma50 - 1 : null;
+  const vs200 = price && dma200 ? price / dma200 - 1 : null;
+  const gap = price && item.buy ? price / item.buy - 1 : null;
+
+  let signal = "Neutral", cls = "t-grey", rank = 0;
+  if (price == null) { signal = "—"; rank = -1; }
+  else if (rsi != null && rsi < 30) { signal = "Oversold"; cls = "t-green"; rank = 7; }
+  else if (rsi != null && rsi > 70) { signal = "Overbought"; cls = "t-red"; rank = 2; }
+  else if (fromHigh != null && fromHigh <= 0.03) { signal = "Near 52W High"; cls = "t-blue"; rank = 6; }
+  else if (fromLow != null && fromLow <= 0.10) { signal = "Near 52W Low"; cls = "t-amber"; rank = 3; }
+  else if (dma50 && dma200 && price > dma50 && dma50 > dma200) { signal = "Uptrend"; cls = "t-green"; rank = 5; }
+  else if (dma50 && dma200 && price < dma50 && dma50 < dma200) { signal = "Downtrend"; cls = "t-red"; rank = 1; }
+  else rank = 4;
+
+  return {
+    item, sym: item.sym, name: item.name || q.name || item.sym, price, changePct: q.changePct != null ? q.changePct / 100 : null,
+    high: q.high, low: q.low, volume: q.volume, volSpike, high52, low52, fromHigh, fromLow, pos52,
+    mcapCr: q.marketCap ? q.marketCap / 1e7 : null, pe: q.pe, eps: q.eps, dma50, dma200, vs50, vs200, rsi,
+    signal, signalCls: cls, signalRank: rank, buy: item.buy, gap
+  };
+}
+
+// ---------- filters ----------
+const FILTERS = [
+  ["all", "All", () => true],
+  ["gain", "Gainers", r => r.changePct > 0], ["lose", "Losers", r => r.changePct < 0],
+  ["Oversold", "Oversold", r => r.signal === "Oversold"], ["Overbought", "Overbought", r => r.signal === "Overbought"],
+  ["Near 52W High", "Near 52W High", r => r.signal === "Near 52W High"], ["Near 52W Low", "Near 52W Low", r => r.signal === "Near 52W Low"],
+  ["Uptrend", "Uptrend", r => r.signal === "Uptrend"], ["Downtrend", "Downtrend", r => r.signal === "Downtrend"],
+  ["spike", "Vol Spike ≥2x", r => r.volSpike >= 2], ["atbuy", "At My Buy Price", r => r.gap != null && r.gap <= 0]
+];
+function renderChips() {
+  $("chips").innerHTML = FILTERS.map(([k, l, f]) =>
+    `<button class="chip ${filter === k ? "on" : ""}" data-f="${esc(k)}">${l}<b>${rows.filter(f).length}</b></button>`).join("");
+}
+$("chips").onclick = e => { const b = e.target.closest(".chip"); if (!b) return; filter = b.dataset.f; render(); };
+
+// ---------- table ----------
+function renderHead() {
+  $("headRow").innerHTML = COLS.map(c => `<th data-k="${c.k}" class="${sortKey === c.k ? "sorted" : ""}">${c.l}${sortKey === c.k ? `<span class="ar">${sortDir > 0 ? "▲" : "▼"}</span>` : ""}</th>`).join("");
+}
+$("headRow").onclick = e => {
+  const th = e.target.closest("th"); if (!th) return;
+  const c = COLS.find(x => x.k === th.dataset.k); if (!c || c.nosort) return;
+  if (sortKey === c.k) sortDir = -sortDir; else { sortKey = c.k; sortDir = c.k === "name" ? 1 : -1; }
+  render();
+};
+
+function cellNum(v, dp, cls = "") { return `<td class="${cls}">${nf(v, dp)}</td>`; }
+function rowHtml(r) {
+  const ch = r.changePct, chCls = ch > 0 ? "up" : ch < 0 ? "dn" : "mut";
+  const sym = r.sym.replace(/\.NS$/, "").replace(/\.BO$/, " · BSE");
+  const pos = r.pos52 != null ? Math.max(0, Math.min(1, r.pos52)) : null;
+  return `<tr data-s="${esc(r.sym)}">
+    <td><div class="nm"><b title="${esc(r.name)}">${esc(r.name)}</b><span>${esc(sym)}</span></div></td>
+    <td class="ltp" data-ltp>${nf(r.price)}</td>
+    <td class="${chCls}" style="font-weight:700">${pct(ch, 2)}</td>
+    <td class="mut">${nf(r.low)} – ${nf(r.high)}</td>
+    <td>${big(r.volume)}</td>
+    <td class="${r.volSpike >= 2 ? "hl-amber" : ""}">${r.volSpike != null ? r.volSpike.toFixed(2) + "x" : "—"}</td>
+    ${cellNum(r.high52, 2)}${cellNum(r.low52, 2)}
+    <td class="${r.fromHigh != null && r.fromHigh <= 0.03 ? "hl-green" : ""}">${pct(r.fromHigh, 1, false)}</td>
+    <td>${pos != null ? `<span class="range"><i style="left:calc(${(pos * 100).toFixed(0)}% - 2px)"></i></span>${(pos * 100).toFixed(0)}%` : "—"}</td>
+    <td>${nf(r.mcapCr, 0)}</td>${cellNum(r.pe, 1)}${cellNum(r.eps, 2)}
+    ${cellNum(r.dma50, 2)}${cellNum(r.dma200, 2)}
+    <td class="${r.vs50 > 0 ? "up" : r.vs50 < 0 ? "dn" : ""}">${pct(r.vs50)}</td>
+    <td class="${r.rsi != null && r.rsi < 30 ? "hl-green" : r.rsi > 70 ? "hl-red" : ""}" style="font-weight:600">${r.rsi != null ? r.rsi.toFixed(1) : "—"}</td>
+    <td><span class="tag ${r.signalCls}">${r.signal}</span></td>
+    <td><input class="buy" type="number" step="0.05" inputmode="decimal" placeholder="—" value="${r.buy ?? ""}" data-buy="${esc(r.sym)}"></td>
+    <td class="${r.gap != null && r.gap <= 0 ? "hl-green up" : ""}">${pct(r.gap)}</td>
+    <td><button class="del" title="Remove" data-del="${esc(r.sym)}">✕</button></td>
+  </tr>`;
+}
+
+function render() {
+  rows = list.map(compute);
+  renderChips(); renderHead();
+  const f = FILTERS.find(x => x[0] === filter)?.[2] || (() => true);
+  let view = rows.filter(f).filter(r => !query || (r.name + " " + r.sym).toLowerCase().includes(query));
+  if (sortKey) view.sort((a, b) => {
+    let x = a[sortKey], y = b[sortKey];
+    if (sortKey === "name") return sortDir * String(x).localeCompare(String(y));
+    x = x ?? -Infinity; y = y ?? -Infinity; return sortDir * (x - y);
+  });
+  $("body").innerHTML = view.map(rowHtml).join("");
+  $("empty").hidden = view.length > 0;
+  // flash price changes
+  for (const r of view) {
+    const prev = lastPrice[r.sym];
+    if (prev != null && r.price != null && prev !== r.price) {
+      const td = document.querySelector(`tr[data-s="${CSS.escape(r.sym)}"] [data-ltp]`);
+      if (td) { td.classList.add(r.price > prev ? "flash-up" : "flash-dn"); setTimeout(() => td.classList.remove("flash-up", "flash-dn"), 900); }
+    }
+  }
+  for (const r of rows) if (r.price != null) lastPrice[r.sym] = r.price;
+}
+
+$("body").addEventListener("change", e => {
+  const s = e.target.dataset.buy; if (!s) return;
+  const it = list.find(x => x.sym === s); const v = parseFloat(e.target.value);
+  it.buy = isFinite(v) && v > 0 ? v : null; saveList(); render();
+});
+$("body").addEventListener("click", e => {
+  const s = e.target.dataset.del; if (!s) return;
+  list = list.filter(x => x.sym !== s); saveList(); render(); toast("Removed " + s.replace(/\.(NS|BO)$/, ""));
+});
+
+// ---------- data ----------
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
+
+async function loadHistory(force) {
+  const today = istDay(istNow());
+  if (hist.day !== today || force) hist = { day: today, data: {} };
+  const need = list.map(x => x.sym).filter(s => !hist.data[s]);
+  for (let i = 0; i < need.length; i += 25) {
+    try {
+      const j = await getJSON("/api/history?s=" + encodeURIComponent(need.slice(i, i + 25).join(",")));
+      Object.assign(hist.data, j.history || {});
+      store.set(LS_HIST, hist); render();
+    } catch (e) { console.warn("history", e); }
+  }
+}
+
+async function loadLive() {
+  if (busy || !list.length) return; busy = true;
+  try {
+    const syms = list.map(x => x.sym);
+    const parts = [];
+    for (let i = 0; i < syms.length; i += 60) parts.push(getJSON("/api/live?s=" + encodeURIComponent(syms.slice(i, i + 60).join(","))));
+    const res = await Promise.all(parts);
+    res.forEach(j => Object.assign(quotes, j.quotes || {}));
+    const src = res.map(j => j.source);
+    $("src").textContent = "Data: Yahoo Finance" + (src.includes("chart") || src.includes("mixed") ? " (limited mode: market cap / P/E may be blank)" : "");
+    $("upd").textContent = "Updated " + new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    render();
+  } catch (e) {
+    $("upd").textContent = "⚠ Fetch failed, retrying…"; console.warn(e);
+  } finally { busy = false; }
+}
+
+function updateMarket() {
+  const o = marketOpen();
+  $("mkt").className = "pill " + (o ? "open" : "closed");
+  $("mktTxt").textContent = o ? "Market Open" : "Market Closed";
+  return o;
+}
+function schedule() {
+  clearInterval(timer);
+  const open = updateMarket();
+  const sec = open ? +$("rate").value : 120;   // slow down when market is closed
+  timer = setInterval(() => { if (!document.hidden) { updateMarket(); loadLive(); } }, sec * 1000);
+}
+$("rate").onchange = () => { store.set("se_scanner_rate", $("rate").value); schedule(); };
+$("refresh").onclick = () => { loadLive(); toast("Refreshing…"); };
+document.addEventListener("visibilitychange", () => { if (!document.hidden) loadLive(); });
+setInterval(() => { const was = $("mkt").classList.contains("open"); if (updateMarket() !== was) schedule(); }, 60000);
+
+// ---------- toolbar ----------
+$("search").oninput = e => { query = e.target.value.trim().toLowerCase(); render(); };
+function addStocks() {
+  const syms = $("addInput").value.split(/[,\s]+/).map(normSym).filter(Boolean);
+  const added = syms.filter(s => !list.some(x => x.sym === s));
+  added.forEach(s => list.push({ sym: s, name: "", buy: null }));
+  $("addInput").value = ""; saveList(); render();
+  if (added.length) { toast("Added " + added.length + " stock" + (added.length > 1 ? "s" : "")); loadHistory(); loadLive(); }
+  else toast("Already in your list");
+}
+$("addBtn").onclick = addStocks;
+$("addInput").onkeydown = e => { if (e.key === "Enter") addStocks(); };
+$("resetBtn").onclick = () => {
+  if (!confirm("Reset to the default 50 Nifty stocks? Your added stocks and buy prices will be cleared.")) return;
+  list = DEFAULTS.map(x => ({ ...x })); saveList(); render(); loadHistory(); loadLive();
+};
+$("csvBtn").onclick = () => {
+  const head = ["Stock", "Symbol", "LTP", "Chg %", "Day Low", "Day High", "Volume", "Vol Spike", "52W High", "52W Low", "% below 52W High",
+    "52W Position %", "Mkt Cap Cr", "P/E", "EPS", "50 DMA", "200 DMA", "vs 50D %", "RSI 14", "Signal", "My Buy", "Gap to Buy %"];
+  const r2 = v => v == null || !isFinite(v) ? "" : +(+v).toFixed(2);
+  const lines = rows.map(r => [r.name, r.sym, r2(r.price), r2(r.changePct * 100), r2(r.low), r2(r.high), r.volume ?? "", r2(r.volSpike),
+    r2(r.high52), r2(r.low52), r2(r.fromHigh * 100), r2(r.pos52 * 100), r2(r.mcapCr), r2(r.pe), r2(r.eps), r2(r.dma50), r2(r.dma200),
+    r2(r.vs50 * 100), r2(r.rsi), r.signal, r.buy ?? "", r2(r.gap * 100)]);
+  const csv = [head, ...lines].map(a => a.map(v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : v).join(",")).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  a.download = "stock-scan-" + istDay(istNow()) + ".csv"; a.click();
+};
+
+// ---------- start ----------
+$("rate").value = store.get("se_scanner_rate", "10");
+render(); schedule(); loadLive(); loadHistory();
+</script>
+</body>
+</html>
